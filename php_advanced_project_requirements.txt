@@ -1,0 +1,192 @@
+Advanced PHP Practice Project Requirements (Text)
+
+Project Name: Secure Micro MVC API (Raw PHP + Advanced Concepts)
+Goal: Build a small production-style REST API using raw PHP (no Laravel/Symfony) that demonstrates OOP, SOLID, security, caching, testing, and clean architecture.
+
+======================================================================
+1) Core Features
+======================================================================
+
+1.1 Authentication & Users
+- Register (email, password, name)
+- Login (email, password) -> returns access_token + refresh_token
+- Refresh token endpoint -> new access_token
+- Logout -> revoke refresh token
+- Password reset flow (token-based, can be email simulation/log)
+
+1.2 Roles & Permissions (RBAC)
+- Roles: admin, manager, user (minimum)
+- Permissions: manage_users, manage_products, manage_orders (minimum)
+- Assign roles to users
+- Middleware to protect routes by permission
+
+1.3 Product & Order API (Sample Domain)
+- Products:
+  - Create/Update/Delete (admin/manager)
+  - List (public) with pagination + sorting + filtering
+  - Show product details
+- Orders:
+  - Create order (authenticated user)
+  - List my orders (authenticated)
+  - Admin list all orders
+  - Order status update (admin/manager): pending, paid, shipped, cancelled
+
+1.4 Validation & Error Handling
+- Central validation system for request payloads
+- Standard JSON error format with HTTP status codes
+- Global exception handler
+
+======================================================================
+2) Architecture Requirements
+======================================================================
+
+2.1 Project Structure (Suggested)
+- /public/index.php            (Front controller)
+- /src
+  - /Core                      (Router, Request, Response, Container)
+  - /Controllers
+  - /Middlewares
+  - /Services
+  - /Repositories
+  - /Entities (Models)
+  - /DTOs
+  - /Exceptions
+  - /Events
+- /config
+- /storage (logs, cache, uploads)
+- /tests
+- composer.json
+
+2.2 OOP + SOLID
+- Use Interfaces for repositories/services
+- Dependency Injection (simple container)
+- Keep Controllers thin (call services)
+- Repositories only handle DB operations
+
+2.3 Design Patterns (Must Use)
+- Strategy: discount/tax calculator OR token generation strategies
+- Factory: create notification drivers (email/sms/log)
+- Observer (Event system): UserRegistered -> send welcome notification
+- Decorator OR Adapter: add caching/logging without changing core service
+
+======================================================================
+3) Security Requirements
+======================================================================
+
+3.1 Authentication Security
+- Password hashing: password_hash + password_verify
+- JWT access token (short TTL)
+- Refresh token stored in DB (hashed) with expiry
+- Rate limiting on login endpoint (IP + email)
+
+3.2 Web/API Security
+- SQL injection protection (PDO prepared statements)
+- XSS protection for any HTML output (if any)
+- CORS configuration
+- Input validation + strict content-type handling
+- File upload security (optional):
+  - allow only images, size limit, rename, store outside public
+
+3.3 Audit & Logging
+- Log authentication events (login success/fail, token refresh, role changes)
+- Log critical errors with request id
+
+======================================================================
+4) Performance Requirements
+======================================================================
+
+4.1 Caching
+- Redis (preferred) or file cache fallback
+- Cache products list endpoint with TTL
+- Cache invalidation on product create/update/delete
+
+4.2 Database
+- Use migrations (simple SQL migration runner)
+- Indexes:
+  - users.email unique
+  - products.name or products.created_at (as needed)
+  - orders.user_id
+- Pagination must be DB-level (LIMIT/OFFSET or cursor)
+
+======================================================================
+5) API Requirements
+======================================================================
+
+5.1 REST Endpoints (Minimum)
+Auth:
+- POST /v1/auth/register
+- POST /v1/auth/login
+- POST /v1/auth/refresh
+- POST /v1/auth/logout
+
+Users (admin):
+- GET  /v1/users
+- GET  /v1/users/{id}
+- PATCH/PUT /v1/users/{id}
+- DELETE /v1/users/{id}
+- POST /v1/users/{id}/roles
+
+Products:
+- GET  /v1/products
+- GET  /v1/products/{id}
+- POST /v1/products
+- PUT  /v1/products/{id}
+- DELETE /v1/products/{id}
+
+Orders:
+- POST /v1/orders
+- GET  /v1/orders/me
+- GET  /v1/orders (admin)
+- PATCH /v1/orders/{id}/status (admin/manager)
+
+5.2 Response Format
+- Success:
+  {
+    "data": {...},
+    "meta": {...optional},
+    "error": null
+  }
+- Error:
+  {
+    "data": null,
+    "meta": {"request_id": "..."},
+    "error": {"message": "...", "code": "...", "details": {...}}
+  }
+
+5.3 OpenAPI/Swagger
+- Provide OpenAPI spec (yaml/json) for all endpoints
+
+======================================================================
+6) Testing Requirements
+======================================================================
+
+6.1 Unit Tests (PHPUnit)
+- Token service tests (create/verify/expiry)
+- Validation tests
+- Discount/strategy tests (if implemented)
+
+6.2 Integration Tests
+- Auth flow: register -> login -> refresh -> logout
+- Products cache invalidation test
+- Permission middleware test
+
+======================================================================
+7) DevOps/Tooling (Optional but Valuable)
+======================================================================
+
+- Docker compose: php-fpm + nginx + mysql + redis
+- .env config support
+- CI: run tests on push (GitHub Actions)
+
+======================================================================
+8) Delivery Checklist
+======================================================================
+
+- README with setup instructions
+- Database schema + migrations
+- Postman/Insomnia collection
+- OpenAPI spec
+- Tests passing
+- Basic sample data seed script
+
+End of file.
